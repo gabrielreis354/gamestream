@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação Faculdade</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .presentation {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .slide {
+            background: linear-gradient(135deg, #2a3f5f 0%, #1a2836 100%);
+            color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            min-height: 600px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease-in;
+            border: 1px solid rgba(100, 181, 246, 0.1);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide-content.text-only {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .slide-content.text-only .text-section {
+            flex-grow: 1;
+            max-width: 100%;
+            padding: 0 20px;
+        }
+
+        .slide-content.text-only ul {
+            text-align: left;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .slide-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            flex: 1;
+        }
+
+        .text-section {
+            flex: 1;
+        }
+
+        .image-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-section img {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(100, 181, 246, 0.2);
+        }
+
+        .slide h1 {
+            font-size: 3.2em;
+            margin-bottom: 30px;
+            color: #64b5f6;
+            font-weight: 700;
+        }
+
+        .slide h2 {
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            color: #64b5f6;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slide h2 i {
+            font-size: 0.9em;
+            color: #42a5f5;
+        }
+
+        .slide p {
+            font-size: 1.3em;
+            line-height: 1.6;
+            color: #e0e0e0;
+            margin-bottom: 25px;
+        }
+
+        .slide ul {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #e0e0e0;
+            margin-left: 40px;
+            margin-bottom: 25px;
+            list-style-position: outside;
+        }
+
+        .slide li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .slide li:before {
+            content: "▪";
+            color: #64b5f6;
+            font-weight: bold;
+            margin-left: -25px;
+            margin-right: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.8em;
+            color: #90caf9;
+            font-weight: 300;
+            margin-top: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #64b5f6;
+            color: #1a2836;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #42a5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(100, 181, 246, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .slide-counter {
+            text-align: center;
+            color: #90caf9;
+            font-size: 1em;
+            margin-top: 20px;
+        }
+
+        .title-slide {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 4em;
+        }
+
+        @media (max-width: 768px) {
+            .slide-content {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .slide {
+                padding: 40px;
+                min-height: auto;
+            }
+
+            .slide h1 {
+                font-size: 2.5em;
+            }
+
+            .slide h2 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Capa -->
+        <div class="slide active title-slide">
+            <h1>GameStream — Arquitetura de Referência</h1>
+            <p class="subtitle">Explicada para Times Técnicos</p>
+        </div>
+
+        <!-- Slide 2: Divisão da Aplicação -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-puzzle-piece"></i> Divisão da Aplicação</h2>
+                    <p>A aplicação é dividida em <strong>microsserviços</strong>, componentes menores e independentes para facilitar o desenvolvimento, manutenção e escalabilidade.</p>
+                    <ul>
+                        <li><strong>Game Session Manager:</strong> Gerencia as sessões de jogo, alocando recursos (GPU/CPU) e sincronizando progresso.</li>
+                        <li><strong>User Profile & Analytics Service:</strong> Cuida dos dados do usuário e coleta de telemetria.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Comunicação Assíncrona -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-comments"></i> Comunicação Assíncrona</h2>
+                    <p>Utilizamos <strong>Message Queues</strong> (como AWS SQS, Google Pub/Sub ou Kafka) para a comunicação entre microsserviços.</p>
+                    <p>Isso cria <strong>desacoplamento</strong>: se um serviço falhar, as mensagens são enfileiradas e processadas depois, garantindo a robustez do sistema.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Alta Resiliência -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-shield-alt"></i> Alta Resiliência e Disponibilidade</h2>
+                    <p>A estratégia é <strong>Multi-Region com Multi-AZ (Active-Active)</strong>.</p>
+                    <ul>
+                        <li>A aplicação roda em múltiplas regiões geográficas (EUA, Europa, Ásia).</li>
+                        <li>Cada região possui múltiplas Zonas de Disponibilidade (AZs), que são data centers isolados.</li>
+                        <li>O modelo <strong>Active-Active</strong> mantém todas as regiões ativas simultaneamente.</li>
+                    </ul>
+                    <p><strong>Justificativa:</strong> Baixa latência, resiliência a falhas e SLA de 99.99%.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Escalabilidade -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-chart-line"></i> Escalabilidade de Tráfego</h2>
+                    <p>A entrada é gerenciada por um <strong>Global Load Balancer (GSLB)</strong> e um <strong>API Gateway</strong>.</p>
+                    <ul>
+                        <li><strong>GSLB:</strong> Direciona o usuário para a região mais próxima e saudável.</li>
+                        <li><strong>API Gateway:</strong> Aplica regras de segurança (Rate Limiting) e roteia para o microsserviço correto.</li>
+                        <li><strong>Auto-Scaling:</strong> O sistema adiciona ou remove servidores automaticamente com base na demanda (CPU, memória, etc.).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Segurança por Design -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-lock"></i> Segurança por Design (Zero Trust)</h2>
+                    <p>Adotamos uma abordagem de <strong>"Confiança Zero" (Zero Trust)</strong>, onde nenhuma comunicação é confiável por padrão.</p>
+                    <ul>
+                        <li><strong>IAM:</strong> Define permissões de acesso (quem pode fazer o quê).</li>
+                        <li><strong>Service Mesh (Istio/Linkerd):</strong> Controla a comunicação entre serviços.</li>
+                        <li><strong>mTLS (Mutual TLS):</strong> Garante que ambos os serviços em comunicação provem suas identidades.</li>
+                    </ul>
+                    <p><strong>Crucial para:</strong> Menor privilégio, prevenção de ataques e redução de riscos.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Conclusão -->
+        <div class="slide">
+            <div class="slide-content text-only">
+                <div class="text-section">
+                    <h2><i class="fas fa-check-circle"></i> Conclusão</h2>
+                    <p>Esta arquitetura combina microsserviços, distribuição geográfica e segurança Zero Trust para criar uma plataforma resiliente, escalável e segura.</p>
+                    <p style="margin-top: 30px; color: #64b5f6; font-size: 1.4em;"><strong>Obrigado!</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+            <button onclick="previousSlide()"><i class="fas fa-chevron-left"></i> Anterior</button>
+            <button onclick="nextSlide()">Próximo <i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">7</span>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n].classList.add('active');
+            document.getElementById('current-slide').textContent = n + 1;
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        function previousSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        // Navegação por teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+    </script>
+</body>
+</html>
+</html>

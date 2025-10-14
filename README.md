@@ -1,76 +1,84 @@
-# GameStream — Arquitetura de Referência (Respostas orientadas às 4 perguntas)
+# GameStream — Arquitetura de Referência (Explicada para Times Técnicos)
 
-Este documento reordena a arquitetura proposta para responder diretamente às quatro perguntas do exercício: divisão da aplicação, resiliência geográfica, escalabilidade de entrada e segurança por design.
+Este documento detalha a arquitetura da GameStream, mantendo os termos técnicos essenciais e explicando-os de forma didática. O objetivo é responder às quatro perguntas do exercício: divisão da aplicação, resiliência, escalabilidade e segurança.
 
 ---
 
 ## 1. Divisão da Aplicação (Microsserviços e Desacoplamento)
 
-- Microsserviço 1 (Função Crítica): **Game Session Manager**
+A aplicação é dividida em **microsserviços**, que são componentes menores e independentes. Isso torna o sistema mais fácil de desenvolver, manter e escalar.
 
-  - Responsabilidade: criação, gerenciamento e manutenção de sessões de streaming; alocação de GPU/CPU; estado de sessão, save states e sincronização de progresso.
-  - Justificativa: falhas aqui impactam apenas sessões específicas; isolamento garante que o serviço de streaming principal continue operando para outras sessões.
+- **Microsserviço 1: Game Session Manager**
 
-- Microsserviço 2 (Função Crítica): **User Profile & Analytics Service**
+  - **Responsabilidade:** Gerencia tudo relacionado à sessão de jogo: cria a sessão, aloca recursos de hardware (GPU/CPU) e sincroniza o progresso.
+  - **Justificativa:** Isolar esta função crítica significa que uma falha em uma única sessão de jogo não derruba o sistema inteiro para outros usuários.
 
-  - Responsabilidade: armazenamento de perfis, preferências, histórico, conquistas e coleta de telemetria/analytics.
-  - Justificativa: dados não críticos ao streaming em tempo real; queda temporária não interrompe sessões ativas.
+- **Microsserviço 2: User Profile & Analytics Service**
 
-- Mecanismo de Comunicação (conceito de Cloud): **Message Queue / Service Bus (assíncrono)**
-  - Ex.: AWS SNS/SQS, Google Pub/Sub, Azure Service Bus ou Kafka.
-  - Por que usar: desacoplamento assíncrono garante que, se um microsserviço falhar, eventos ficam enfileirados e são processados quando o serviço retornar; reduz latência da cadeia crítica de streaming.
+  - **Responsabilidade:** Cuida dos dados do usuário (perfis, histórico, conquistas) e coleta dados de uso (telemetria).
+  - **Justificativa:** Como esses dados não são essenciais para o streaming em tempo real, uma falha temporária aqui não interrompe as sessões de jogo ativas.
+
+- **Mecanismo de Comunicação: Message Queue (Comunicação Assíncrona)**
+  - **O que é?** É um sistema de "fila de mensagens" (como **AWS SQS**, **Google Pub/Sub** ou **Kafka**) que permite que os microsserviços conversem entre si de forma indireta (assíncrona).
+  - **Por que usar?** Isso cria **desacoplamento**. Se um serviço estiver offline, as mensagens para ele se acumulam na fila e são processadas quando ele voltar. Isso evita gargalos e torna o sistema mais robusto.
 
 ---
 
-## 2. Alta Resiliência e Disponibilidade (Geografia)
+## 2. Alta Resiliência e Disponibilidade (Distribuição Geográfica)
 
-- Conceito de Distribuição: **Multi-Region com Multi-AZ (Active‑Active)**
+Para garantir que a plataforma esteja sempre online, usamos uma estratégia de distribuição global.
 
-  - Deploy mínimo em 3 regiões geográficas (ex.: US-East, EU-West, APAC), cada região com ≥3 AZs.
-  - Active-Active para tráfego e replicação de dados críticos com replicação assíncrona/multi‑master controlada.
+- **Conceito: Multi-Region com Multi-AZ (Active-Active)**
 
-- Justificativa:
-  - Latência reduzida (usuário conecta à região mais próxima → objetivo <50 ms).
-  - Resiliência a falhas regionais e isolamento de falhas por AZ.
-  - Continuidade de serviço e compliance de residência de dados.
-  - Suporte a SLA alto (ex.: 99.99%).
+  - **O que é?** A aplicação é implantada em múltiplas **Regiões** geográficas (ex: EUA, Europa, Ásia). Dentro de cada Região, ela roda em múltiplas **Zonas de Disponibilidade (AZs)**, que são data centers fisicamente isolados. O modelo **Active-Active** significa que todas as regiões estão ativas e servindo usuários simultaneamente.
+  - **Implementação:** Mínimo de 3 Regiões, cada uma com pelo menos 3 AZs.
+
+- **Justificativa Técnica:**
+  - **Baixa Latência:** O usuário é direcionado para a região mais próxima, otimizando o tempo de resposta (nosso alvo é <50 ms).
+  - **Resiliência:** Falhas em um único AZ não afetam a região. Falhas em uma região inteira fazem com que o tráfego seja redirecionado para as outras, garantindo a continuidade do serviço.
+  - **SLA Elevado:** Essa arquitetura nos permite oferecer um Acordo de Nível de Serviço (SLA) de alta disponibilidade, como 99.99%.
 
 ---
 
 ## 3. Escalabilidade de Tráfego (Entrada)
 
-- Serviço necessário (primeiro componente a receber requisições): **Global Load Balancer / API Gateway (GSLB + Edge)**
+Para lidar com um grande volume de acessos, como o de 1 milhão de usuários, usamos uma porta de entrada inteligente.
 
-  - Função: receber todas as requisições de usuários, fazer roteamento por latência/saúde para a região correta, aplicar WAF, rate limiting, TLS termination e autenticação inicial.
-  - Implementação típica: Anycast/GSLB + API Gateway integrado (ex.: Cloud CDN/GSLB com ALB/NLB regionais e API Gateway).
+- **Componente de Entrada: Global Load Balancer (GSLB) e API Gateway**
 
-- Como garante que nenhum servidor fique sobrecarregado:
-  - Health checks constantes e weighted routing para regiões saudáveis.
-  - Rate limiting por IP/cliente e quotas no API Gateway.
-  - Regional ALB/NLB distribui entre AZs; atrás dele Auto-scaling Groups ou K8s HPA escalam horizontalmente conforme CPU, memória, requests/s ou métricas customizadas (p.ex. sessions active).
-  - Connection draining e circuit breakers para remover instâncias sem derrubar sessões ativas; sticky sessions somente se necessário (preferir state store externo).
+  - **O que fazem?** O **GSLB** (Balanceador de Carga Global) é o primeiro ponto de contato. Ele direciona o usuário para a região mais próxima e saudável. Em seguida, o **API Gateway** gerencia as requisições, aplicando regras de segurança e roteando para o microsserviço correto.
+  - **Implementação:** Usa-se **Anycast/GSLB** para o roteamento global, combinado com um API Gateway que controla o acesso.
+
+- **Como Evitamos Sobrecarga?**
+  - **Health Checks:** O GSLB monitora a "saúde" das regiões para enviar tráfego apenas para onde tudo está funcionando.
+  - **Rate Limiting:** O API Gateway limita o número de requisições por usuário para evitar abusos e ataques de negação de serviço.
+  - **Auto-Scaling:** Grupos de servidores (ou contêineres com **Kubernetes HPA**) escalam horizontalmente, ou seja, o sistema adiciona ou remove máquinas automaticamente com base em métricas como uso de CPU, memória ou requisições por segundo.
 
 ---
 
-## 4. Segurança por Design (Identity and Access)
+## 4. Segurança por Design (Modelo Zero Trust)
 
-- Pilar de Segurança (Conceito): **Identity and Access Management + mTLS via Service Mesh (Zero Trust)**
+Adotamos uma abordagem de **"Confiança Zero" (Zero Trust)**, onde nenhuma comunicação é confiável por padrão, mesmo dentro da nossa própria rede.
 
-  - Componentes: API Gateway (authn/authz com OAuth2/JWT), Service Mesh (mTLS para service-to-service), IAM roles/policies e gerenciamento de segredos (Vault/KMS).
+- **Pilar de Segurança: IAM, Service Mesh e mTLS**
 
-- Por que é crucial:
-  - Garante que somente o Microsserviço 1 autenticado e autorizado acesse o Microsserviço 2 (princípio do least privilege).
-  - mTLS e tokens curtos evitam spoofing e Man‑in‑the‑Middle; logs e auditoria permitem forensics.
-  - Arquitetura Zero Trust reduz risco de movimento lateral em caso de comprometimento.
+  - **O que são?**
+    - **IAM (Identity and Access Management):** Define papéis e permissões. Diz "quem" pode fazer "o quê".
+    - **Service Mesh (ex: Istio, Linkerd):** Uma camada de rede que controla a comunicação entre microsserviços.
+    - **mTLS (Mutual TLS):** O Service Mesh força que os dois serviços (o que envia e o que recebe a requisição) provem suas identidades um ao outro usando certificados digitais.
+
+- **Por que é crucial?**
+  - **Princípio do Menor Privilégio:** Cada serviço só tem permissão para acessar o que é estritamente necessário para sua função.
+  - **Prevenção de Ataques:** O mTLS criptografa toda a comunicação interna, prevenindo ataques como _Man-in-the-Middle_.
+  - **Redução do Risco:** Se um invasor comprometer um serviço, ele não conseguirá se mover lateralmente pela rede, pois cada nova comunicação exigirá autenticação.
 
 ---
 
 ## Notas Operacionais Rápidas
 
-- Observability: métricas (Prometheus), tracing (Jaeger), logs centralizados (ELK/Opensearch).
-- Backup e DR: Active‑Active + snapshots e testes de failover periódicos.
-- Tecnologias sugeridas: AWS/GCP/Azure, Redis/CockroachDB/DynamoDB, Kafka/SNS+SQS, Istio/Linkerd, Prometheus/Grafana.
+- **Observability:** Monitoramos tudo com métricas (**Prometheus**), rastreamento de requisições (**Jaeger**) e logs centralizados (**ELK/Opensearch**).
+- **Backup e DR:** A estratégia Active-Active é a base, complementada por snapshots (cópias de segurança) e testes de failover.
 
 ---
 
-Resumo: cada resposta está alinhada para garantir que a aplicação seja desacoplada, geograficamente resiliente, capaz de escalar ao pico de 1 milhão de usuários e segura por design, atendendo aos requisitos do exercício.
+**Resumo:** Esta arquitetura combina microsserviços desacoplados, distribuição geográfica e segurança Zero Trust para criar uma plataforma resiliente, escalável e segura, pronta para atender milhões de usuários.
